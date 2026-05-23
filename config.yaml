@@ -1,0 +1,45 @@
+review:
+  severity_threshold: "warning"
+  max_files_per_review: 50
+  auto_approve_threshold: 0
+  languages:
+    - python
+    - javascript
+    - typescript
+    - go
+    - rust
+    - java
+  ignore_patterns:
+    - "*.min.js"
+    - "*.lock"
+    - "vendor/*"
+    - "node_modules/*"
+    - "*.generated.*"
+
+security:
+  scan_dependencies: true
+  check_secrets: true
+  owasp_top_10: true
+  cve_database: true
+  max_severity_allow: "medium"
+
+performance:
+  detect_n_plus_one: true
+  detect_blocking_io: true
+  detect_memory_leaks: true
+  complexity_threshold: 15
+
+llm:
+  model: "mimo-v2.5-reasoning"
+  temperature: 0.1
+  max_tokens: 4096
+  chain_of_thought: true
+  retry_attempts: 3
+  timeout: 30
+
+reporting:
+  inline_comments: true
+  summary_comment: true
+  severity_labels: true
+  suggested_fixes: true
+  format: "markdown"
