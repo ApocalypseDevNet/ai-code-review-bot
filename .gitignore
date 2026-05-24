@@ -1,6 +1,10 @@
-.env
-*.pem
 __pycache__/
-*.pyc
+*.py[cod]
+.env
 .venv/
-keys/
+venv/
+data/*.db
+*.egg-info/
+.pytest_cache/
+node_modules/
+.vercel/

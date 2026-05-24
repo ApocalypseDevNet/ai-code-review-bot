@@ -1,103 +1,66 @@
 # AI Code Review Bot
 
-An intelligent code review agent powered by LLM reasoning models that automatically analyzes pull requests, detects bugs, security vulnerabilities, and suggests improvements with contextual explanations.
+Automated multi-agent code review pipeline powered by LLM reasoning. Analyzes pull requests for security vulnerabilities, performance bottlenecks, code quality issues, and generates actionable fix suggestions.
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────┐
-│              AI Code Review Bot                   │
-├─────────────────────────────────────────────────┤
-│                                                   │
-│  ┌───────────┐  ┌───────────┐  ┌───────────┐   │
-│  │  Diff     │  │  Context  │  │  Pattern  │   │
-│  │  Parser   │  │  Builder  │  │  Detector │   │
-│  └─────┬─────┘  └─────┬─────┘  └─────┬─────┘   │
-│        │               │               │         │
-│        └───────────────┼───────────────┘         │
-│                        ▼                         │
-│              ┌─────────────────┐                 │
-│              │   LLM Reasoning │                 │
-│              │     Engine      │                 │
-│              └────────┬────────┘                 │
-│                       ▼                          │
-│              ┌─────────────────┐                 │
-│              │ Review Reporter │                 │
-│              └─────────────────┘                 │
-│                                                   │
-└─────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│            PR Webhook / CLI Trigger           │
+├──────────────────────────────────────────────┤
+│              Code Review Orchestrator          │
+│       (Diff Parser → Router → Aggregator)     │
+├──────────┬──────────┬──────────┬──────────────┤
+│ Security │ Perf     │ Quality  │ Fix          │
+│ Scanner  │ Analyzer │ Checker  │ Suggester    │
+├──────────┴──────────┴──────────┴──────────────┤
+│          LLM Reasoning Layer                   │
+│       (MiMo V2.5 / Claude / GPT)             │
+└──────────────────────────────────────────────┘
 ```
 
 ## Features
 
-- **Multi-language support**: Python, JavaScript, TypeScript, Go, Rust, Java
-- **Security scanning**: Detects SQL injection, XSS, hardcoded secrets, insecure dependencies
-- **Bug detection**: Null pointer dereferences, race conditions, memory leaks, off-by-one errors
-- **Performance analysis**: N+1 queries, unnecessary allocations, blocking I/O in async contexts
-- **Style enforcement**: Configurable coding standards with auto-fix suggestions
-- **Context-aware reviews**: Understands project conventions by analyzing existing codebase patterns
+- **Security Scanning** — SQL injection, XSS, auth bypass, secrets exposure, dependency vulnerabilities
+- **Performance Analysis** — N+1 queries, memory leaks, blocking I/O, algorithmic complexity
+- **Code Quality** — Naming conventions, code duplication, error handling, SOLID principles
+- **Fix Suggestions** — Auto-generated patches with explanations for each issue found
+- **Multi-language** — Python, TypeScript, Go, Rust, Java support
+- **GitHub Integration** — Posts review comments directly on PRs via GitHub API
+- **CLI Mode** — Review local diffs without GitHub
 
-## How It Works
-
-1. **Webhook Listener** — Receives PR/MR events from GitHub/GitLab
-2. **Diff Parser** — Extracts changed files, hunks, and surrounding context
-3. **Context Builder** — Gathers related files, imports, type definitions for full understanding
-4. **LLM Analysis** — Sends structured prompts to reasoning model for deep code analysis
-5. **Pattern Detector** — Cross-references LLM findings with known vulnerability patterns
-6. **Review Reporter** — Posts inline comments on the PR with severity levels and fix suggestions
-
-## Installation
+## Quick Start
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env
-# Configure your API keys and webhook secret
-python -m bot.main
+
+# Review a local diff
+python -m reviewer --diff HEAD~1..HEAD
+
+# Review a GitHub PR
+python -m reviewer --pr owner/repo#123
+
+# Start webhook server for auto-review
+python -m reviewer.server --port 8080
 ```
 
 ## Configuration
 
-```yaml
-# config.yaml
-review:
-  severity_threshold: "warning"  # info, warning, error, critical
-  max_files_per_review: 50
-  languages:
-    - python
-    - javascript
-    - typescript
-  
-security:
-  scan_dependencies: true
-  check_secrets: true
-  owasp_top_10: true
-
-llm:
-  model: "mimo-v2.5-reasoning"
-  temperature: 0.1
-  max_tokens: 4096
-  chain_of_thought: true
+```env
+MIMO_API_KEY=your_key
+GITHUB_TOKEN=ghp_xxx
+REVIEW_SECURITY=true
+REVIEW_PERFORMANCE=true
+REVIEW_QUALITY=true
+MIN_SEVERITY=warning
 ```
 
-## Usage
+## Tech Stack
 
-```bash
-# Run as webhook server
-python -m bot.main --port 8080
-
-# Review a specific PR manually
-python -m bot.review --repo owner/repo --pr 42
-
-# Scan local directory
-python -m bot.scan ./src --format markdown
-```
-
-## Token Usage
-
-- Average PR review: ~3,000-8,000 tokens (input) + ~1,500 tokens (output)
-- Large PR (50+ files): ~25,000 tokens (input) + ~5,000 tokens (output)
-- Daily usage across 20 PRs: ~200,000 tokens
-- Monthly projected: ~4M tokens
+- Python 3.11+, asyncio, Pydantic
+- LLM: MiMo V2.5 (primary), Claude Sonnet (security), DeepSeek (fix generation)
+- GitHub REST API for PR integration
+- Next.js dashboard for review history
 
 ## License
 
